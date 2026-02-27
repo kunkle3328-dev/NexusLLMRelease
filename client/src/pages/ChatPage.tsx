@@ -73,31 +73,31 @@ export default function ChatPage() {
     <MainLayout>
       <div className="flex flex-col h-full bg-background relative">
         {/* Header */}
-        <div className="hidden md:flex h-16 items-center px-8 border-b border-border/50 bg-background/50 backdrop-blur-sm z-10 flex-shrink-0">
-          <h1 className="text-xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-primary to-accent">
+        <div className="hidden md:flex h-16 items-center px-8 border-b border-white/5 bg-background/20 backdrop-blur-md z-10 flex-shrink-0">
+          <h1 className="text-xl font-bold text-gradient">
             {session ? session.title : "Nexus Assistant"}
           </h1>
         </div>
 
         {/* Chat Area */}
-        <ScrollArea className="flex-1 px-4" ref={scrollRef}>
-          <div className="py-8 pb-32">
+        <ScrollArea className="flex-1 px-2 md:px-4" ref={scrollRef}>
+          <div className="py-6 md:py-8 pb-36 md:pb-32">
             {!sessionId ? (
-              <div className="h-full flex flex-col items-center justify-center text-center mt-32">
-                <div className="w-20 h-20 bg-primary/10 rounded-3xl flex items-center justify-center mb-6 shadow-2xl shadow-primary/20 ring-1 ring-primary/30">
+              <div className="h-full flex flex-col items-center justify-center text-center mt-20 md:mt-32 px-6">
+                <div className="w-20 h-20 bg-primary/10 rounded-3xl flex items-center justify-center mb-6 shadow-[0_0_30px_rgba(6,182,212,0.3)] ring-1 ring-primary/30 animate-pulse">
                   <Bot className="w-10 h-10 text-primary" />
                 </div>
-                <h2 className="text-3xl font-bold mb-2">Welcome to Nexus AI</h2>
-                <p className="text-muted-foreground max-w-md">
-                  Select a chat from the sidebar or create a new one to begin. Experience the power of hybrid local/cloud AI.
+                <h2 className="text-2xl md:text-3xl font-bold mb-2 tracking-tight">Welcome to Nexus AI</h2>
+                <p className="text-muted-foreground max-w-md text-sm md:text-base leading-relaxed">
+                  Experience the next generation of hybrid AI. Select a conversation or start a new one to begin.
                 </p>
               </div>
             ) : messagesLoading ? (
               <div className="flex items-center justify-center h-32">
-                <div className="animate-spin w-8 h-8 border-4 border-primary border-t-transparent rounded-full" />
+                <div className="animate-spin w-8 h-8 border-4 border-primary border-t-transparent rounded-full shadow-[0_0_15px_rgba(6,182,212,0.5)]" />
               </div>
             ) : (
-              <div className="space-y-6">
+              <div className="space-y-4 md:space-y-6">
                 {messages.map((msg) => (
                   <MessageBubble key={msg.id} role={msg.role as any} content={msg.content} />
                 ))}
@@ -107,7 +107,7 @@ export default function ChatPage() {
                 )}
                 
                 {streamState.error && (
-                  <div className="mx-auto max-w-4xl p-4 bg-destructive/10 border border-destructive/30 rounded-xl text-destructive-foreground text-sm">
+                  <div className="mx-auto max-w-4xl p-4 bg-destructive/10 border border-destructive/30 rounded-xl text-destructive-foreground text-sm neon-border">
                     ⚠️ Error generating response: {streamState.error}
                   </div>
                 )}
@@ -118,20 +118,20 @@ export default function ChatPage() {
 
         {/* Input Area */}
         {sessionId && (
-          <div className="absolute bottom-0 left-0 right-0 p-4 bg-gradient-to-t from-background via-background to-transparent pt-12 pb-6 px-4 md:px-8">
+          <div className="absolute bottom-0 left-0 right-0 p-3 md:p-4 bg-gradient-to-t from-background via-background/90 to-transparent pt-12 pb-4 md:pb-6 px-3 md:px-8">
             <div className="max-w-4xl mx-auto relative group">
-              <div className="absolute -inset-1 bg-gradient-to-r from-primary/30 to-accent/30 rounded-3xl blur opacity-25 group-focus-within:opacity-60 transition duration-500" />
-              <div className="relative glass-panel rounded-2xl p-2 flex items-end gap-2 focus-within:ring-2 ring-primary/50 transition-all">
+              <div className="absolute -inset-1 bg-gradient-to-r from-primary/20 via-secondary/20 to-accent/20 rounded-2xl md:rounded-3xl blur opacity-25 group-focus-within:opacity-100 transition duration-500" />
+              <div className="relative glass-panel rounded-xl md:rounded-2xl p-1.5 md:p-2 flex items-end gap-2 focus-within:ring-1 ring-primary/50 transition-all">
                 <Textarea
                   value={input}
                   onChange={(e) => setInput(e.target.value)}
                   onKeyDown={handleKeyDown}
-                  placeholder="Message Nexus..."
-                  className="min-h-[52px] max-h-[200px] resize-none border-0 focus-visible:ring-0 bg-transparent text-base px-4 py-3.5"
+                  placeholder="Ask Nexus anything..."
+                  className="min-h-[48px] max-h-[150px] md:max-h-[200px] resize-none border-0 focus-visible:ring-0 bg-transparent text-sm md:text-base px-3 md:px-4 py-3"
                   rows={1}
                 />
                 
-                <div className="flex pb-1.5 pr-1">
+                <div className="flex pb-1 md:pb-1.5 pr-0.5 md:pr-1">
                   <AnimatePresence mode="wait">
                     {streamState.isStreaming ? (
                       <motion.div
@@ -144,7 +144,7 @@ export default function ChatPage() {
                           onClick={stopGeneration} 
                           size="icon" 
                           variant="destructive" 
-                          className="h-10 w-10 rounded-xl shadow-lg"
+                          className="h-9 w-9 md:h-10 md:w-10 rounded-lg md:rounded-xl shadow-lg shadow-destructive/20"
                         >
                           <StopCircle className="w-5 h-5" />
                         </Button>
@@ -160,7 +160,7 @@ export default function ChatPage() {
                           onClick={handleSend} 
                           disabled={!input.trim()} 
                           size="icon" 
-                          className="h-10 w-10 rounded-xl bg-gradient-to-br from-primary to-accent shadow-lg shadow-primary/25 hover:shadow-primary/40 transition-all hover:scale-105"
+                          className="h-9 w-9 md:h-10 md:w-10 rounded-lg md:rounded-xl bg-gradient-to-br from-primary to-secondary shadow-lg shadow-primary/20 hover:shadow-primary/40 transition-all hover:scale-105"
                         >
                           <Send className="w-4 h-4 text-white ml-0.5" />
                         </Button>
@@ -169,10 +169,10 @@ export default function ChatPage() {
                   </AnimatePresence>
                 </div>
               </div>
-              <div className="text-center mt-3 flex justify-center items-center gap-2">
-                 <Zap className="w-3 h-3 text-muted-foreground" />
-                 <span className="text-[10px] text-muted-foreground uppercase tracking-widest font-semibold">
-                   Nexus AI vNext • {streamState.modelUsed || "Awaiting Input"}
+              <div className="text-center mt-2.5 flex justify-center items-center gap-2">
+                 <Zap className="w-3 h-3 text-primary/60" />
+                 <span className="text-[9px] md:text-[10px] text-muted-foreground uppercase tracking-widest font-bold">
+                   {streamState.modelUsed || "Hybrid Intelligence Active"}
                  </span>
               </div>
             </div>

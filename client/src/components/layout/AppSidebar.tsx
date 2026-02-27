@@ -45,17 +45,17 @@ export function AppSidebar() {
   ];
 
   return (
-    <Sidebar className="border-r border-border/50 bg-sidebar/95 backdrop-blur-xl">
+    <Sidebar className="border-r border-white/5 bg-sidebar/40 backdrop-blur-xl">
       <SidebarHeader className="p-4 flex flex-col gap-4">
         <div className="flex items-center gap-2 px-2">
-          <div className="w-8 h-8 rounded-lg bg-gradient-to-tr from-primary to-accent flex items-center justify-center shadow-lg shadow-primary/20">
+          <div className="w-8 h-8 rounded-lg bg-gradient-to-tr from-cyan-500 to-purple-500 flex items-center justify-center shadow-[0_0_15px_rgba(6,182,212,0.4)]">
             <Cpu className="w-5 h-5 text-white" />
           </div>
           <h2 className="text-xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-white to-white/70">
             Nexus AI
           </h2>
         </div>
-        <Button onClick={handleNewChat} className="w-full gap-2 font-semibold shadow-md" size="lg">
+        <Button onClick={handleNewChat} className="w-full gap-2 font-bold neon-glow transition-all active:scale-95" size="lg">
           <Plus className="w-4 h-4" /> New Chat
         </Button>
       </SidebarHeader>
@@ -69,11 +69,11 @@ export function AppSidebar() {
                   <SidebarMenuButton 
                     asChild 
                     isActive={location === item.url || (item.url === '/' && location.startsWith('/chat'))}
-                    className="transition-all duration-200"
+                    className="transition-all duration-200 hover:bg-white/5 data-[active=true]:bg-primary/10 data-[active=true]:text-primary"
                   >
                     <Link href={item.url} className="flex items-center gap-3 px-3 py-2">
                       <item.icon className="w-4 h-4" />
-                      <span>{item.title}</span>
+                      <span className="font-medium">{item.title}</span>
                     </Link>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
