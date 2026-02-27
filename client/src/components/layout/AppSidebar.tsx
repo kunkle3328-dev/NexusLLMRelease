@@ -1,6 +1,6 @@
 import { Link, useLocation } from "wouter";
-import { Plus, MessageSquare, Settings, Database, Cloud, WifiOff, Cpu, Trash2 } from "lucide-react";
-import { useChatSessions, useCreateChatSession, useDeleteChatSession } from "@/hooks/use-chat-sessions";
+import { Plus, MessageSquare, Settings, Database, Cloud, WifiOff, Cpu, Trash2, Pin } from "lucide-react";
+import { useChatSessions, useCreateChatSession, useDeleteChatSession, useUpdateChatSession } from "@/hooks/use-chat-sessions";
 import { useSettingsStore } from "@/store/use-settings-store";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -14,7 +14,14 @@ export function AppSidebar() {
   const { data: sessions, isLoading } = useChatSessions();
   const createSession = useCreateChatSession();
   const deleteSession = useDeleteChatSession();
+  const updateSession = useUpdateChatSession();
   const { mode } = useSettingsStore();
+
+  const handlePin = (e: React.MouseEvent, id: number, isPinned: boolean) => {
+    e.preventDefault();
+    e.stopPropagation();
+    updateSession.mutate({ id, isPinned: !isPinned });
+  };
 
   const handleNewChat = () => {
     createSession.mutate(
@@ -102,15 +109,25 @@ export function AppSidebar() {
                         className="transition-all duration-200 justify-between pr-1"
                       >
                         <Link href={`/chat/${session.id}`} className="flex items-center w-full overflow-hidden">
-                          <span className="truncate pr-2">{session.title}</span>
-                          <Button 
-                            variant="ghost" 
-                            size="icon" 
-                            className="h-6 w-6 opacity-0 group-hover:opacity-100 transition-opacity flex-shrink-0 text-muted-foreground hover:text-destructive"
-                            onClick={(e) => handleDelete(e, session.id)}
-                          >
-                            <Trash2 className="h-3 w-3" />
-                          </Button>
+                          <span className="truncate pr-2">{session.isPinned && "📌 "}{session.title}</span>
+                          <div className="flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity flex-shrink-0">
+                            <Button 
+                              variant="ghost" 
+                              size="icon" 
+                              className={`h-6 w-6 ${session.isPinned ? "text-primary" : "text-muted-foreground"}`}
+                              onClick={(e) => handlePin(e, session.id, !!session.isPinned)}
+                            >
+                              <Pin className="h-3 w-3" />
+                            </Button>
+                            <Button 
+                              variant="ghost" 
+                              size="icon" 
+                              className="h-6 w-6 text-muted-foreground hover:text-destructive"
+                              onClick={(e) => handleDelete(e, session.id)}
+                            >
+                              <Trash2 className="h-3 w-3" />
+                            </Button>
+                          </div>
                         </Link>
                       </SidebarMenuButton>
                     </SidebarMenuItem>

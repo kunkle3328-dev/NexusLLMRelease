@@ -49,6 +49,9 @@ export async function registerRoutes(
       const id = parseInt(req.params.id);
       const input = api.chatSessions.update.input.parse(req.body);
       const session = await storage.updateChatSession(id, input);
+      if (!session) {
+        return res.status(404).json({ message: "Chat session not found" });
+      }
       res.json(session);
     } catch (err) {
       if (err instanceof z.ZodError) {

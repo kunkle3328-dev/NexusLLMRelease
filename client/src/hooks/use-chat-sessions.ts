@@ -60,3 +60,24 @@ export function useDeleteChatSession() {
     },
   });
 }
+
+export function useUpdateChatSession() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ id, ...updates }: { id: number } & Partial<InsertChatSession>) => {
+      const url = buildUrl(api.chatSessions.update.path, { id });
+      const res = await fetch(url, {
+        method: api.chatSessions.update.method,
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(updates),
+        credentials: "include",
+      });
+      if (!res.ok) throw new Error("Failed to update session");
+      return api.chatSessions.update.responses[200].parse(await res.json());
+    },
+    onSuccess: (data) => {
+      queryClient.invalidateQueries({ queryKey: [api.chatSessions.list.path] });
+      queryClient.setQueryData([api.chatSessions.get.path, data.id], data);
+    },
+  });
+}

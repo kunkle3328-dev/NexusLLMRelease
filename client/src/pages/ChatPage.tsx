@@ -48,7 +48,29 @@ export default function ChatPage() {
 
     try {
       const history = messages.map(m => ({ role: m.role as any, content: m.content }));
-      const response = await generateResponse(userText, history);
+      
+      // Simple RAG implementation: find relevant documents
+      let contextPrompt = userText;
+      try {
+        const docsRes = await fetch('/api/documents');
+        if (docsRes.ok) {
+          const docs = await docsRes.json();
+          const relevantDocs = docs.filter((d: any) => 
+            userText.toLowerCase().split(' ').some(word => 
+              word.length > 3 && d.content.toLowerCase().includes(word)
+            )
+          ).slice(0, 2);
+          
+          if (relevantDocs.length > 0) {
+            const context = relevantDocs.map((d: any) => `[Document: ${d.name}]\n${d.content.substring(0, 1000)}`).join('\n\n');
+            contextPrompt = `Context from Knowledge Base:\n${context}\n\nUser Question: ${userText}`;
+          }
+        }
+      } catch (e) {
+        console.warn("RAG context retrieval failed", e);
+      }
+
+      const response = await generateResponse(contextPrompt, history);
       
       // Save AI response
       createMessage.mutate({

@@ -30,17 +30,7 @@ export interface IStorage {
 
 export class DatabaseStorage implements IStorage {
   async getChatSessions(): Promise<ChatSessionResponse[]> {
-    return await db.select().from(chatSessions).orderBy(chatSessions.createdAt);
-  }
-
-  async getChatSession(id: number): Promise<ChatSessionResponse | undefined> {
-    const [session] = await db.select().from(chatSessions).where(eq(chatSessions.id, id));
-    return session;
-  }
-
-  async createChatSession(session: CreateChatSessionRequest): Promise<ChatSessionResponse> {
-    const [newSession] = await db.insert(chatSessions).values(session).returning();
-    return newSession;
+    return await db.select().from(chatSessions).orderBy(chatSessions.isPinned, chatSessions.createdAt);
   }
 
   async updateChatSession(id: number, session: UpdateChatSessionRequest): Promise<ChatSessionResponse> {

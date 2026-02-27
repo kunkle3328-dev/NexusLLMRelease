@@ -58,6 +58,27 @@ export function useInference() {
     setStreamState({ text: "", isStreaming: true, error: undefined });
 
     try {
+      // Simple RAG implementation: find relevant documents
+      let contextPrompt = prompt;
+      try {
+        const docsRes = await fetch('/api/documents');
+        if (docsRes.ok) {
+          const docs = await docsRes.json();
+          const relevantDocs = docs.filter((d: any) => 
+            prompt.toLowerCase().split(' ').some(word => 
+              word.length > 3 && d.content.toLowerCase().includes(word)
+            )
+          ).slice(0, 2);
+          
+          if (relevantDocs.length > 0) {
+            const context = relevantDocs.map((d: any) => `[Document: ${d.name}]\n${d.content.substring(0, 1000)}`).join('\n\n');
+            contextPrompt = `Context from Knowledge Base:\n${context}\n\nUser Question: ${prompt}`;
+          }
+        }
+      } catch (e) {
+        console.warn("RAG context retrieval failed", e);
+      }
+
       if (mode === "cloud" || (mode === "hybrid" && navigator.onLine)) {
         if (!geminiApiKey) {
           throw new Error("Gemini API Key is required for Cloud mode.");

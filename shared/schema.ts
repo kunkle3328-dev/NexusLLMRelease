@@ -1,4 +1,4 @@
-import { pgTable, text, serial, timestamp, boolean, json } from "drizzle-orm/pg-core";
+import { pgTable, text, serial, timestamp, boolean, json, integer } from "drizzle-orm/pg-core";
 import { relations } from "drizzle-orm";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
@@ -10,15 +10,18 @@ export const chatSessions = pgTable("chat_sessions", {
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
   isOffline: boolean("is_offline").default(false).notNull(),
+  isPinned: boolean("is_pinned").default(false).notNull(),
+  summary: text("summary"),
 });
 
 export const messages = pgTable("messages", {
   id: serial("id").primaryKey(),
-  sessionId: serial("session_id").references(() => chatSessions.id).notNull(),
+  sessionId: integer("session_id").references(() => chatSessions.id).notNull(),
   role: text("role").notNull(), // 'user' | 'assistant' | 'system'
   content: text("content").notNull(),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   metadata: json("metadata"), // stores toolCalls, citations, etc.
+  tokens: integer("tokens"), // simplified token count
 });
 
 export const documents = pgTable("documents", {
